@@ -20,8 +20,10 @@
 ## Czas i konfiguracja
 
 - 1 sekunda rzeczywista = 1 godzina symulacji.
-- Wynajem: 1–23 h, sprzątanie: 15–60 min, obsługa: 6–12 min, przejazd: 15–30 min.
-- Limity, cennik, czasy, prawdopodobieństwa, liczba klientów i ziarno losowania są konfigurowalne.
+- Wynajem z rezerwacją: 1–23 h, bez rezerwacji: 1–24 h.
+- Sprzątanie: 15–60 min, obsługa: 6–12 min, przejazd: 15–30 min.
+- Stałe symulacji przechowywane są w `include/config.h`.
+- Limity, cennik, czasy, prawdopodobieństwa, liczba klientów i ziarno losowania są konfigurowalne przez argumenty programu.
 - Jeden symulowany dzień: rozpoczęte zwroty i rozliczenia są doprowadzane do końca.
 
 ## Sygnały kierownika
