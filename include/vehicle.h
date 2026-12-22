@@ -19,4 +19,9 @@ typedef struct
     int counts[BRANCH_COUNT][VEHICLE_CLASS_COUNT];
 } Fleet;
 
+typedef struct
+{
+    Fleet fleet;
+} SharedState;
+
 #endif

@@ -4,7 +4,7 @@ CFLAGS = -std=c11 -Wall -Wextra -g -Iinclude -D_GNU_SOURCE
 PROGRAMS = main manager reservation cashier worker client
 TARGETS = $(addprefix bin/,$(PROGRAMS))
 
-COMMON = $(wildcard src/config.c src/ipc.c src/fleet.c src/billing.c src/logger.c src/utils.c)
+COMMON = $(wildcard src/config.c src/shared_memory.c src/fleet.c src/billing.c src/logger.c src/utils.c)
 HEADERS = $(wildcard include/*.h)
 
 .PHONY: all run clean

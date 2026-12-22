@@ -1,6 +1,9 @@
 #ifndef CONFIG_H
 #define CONFIG_H
 
+// Uprawnienia do IPC
+#define IPC_PERMISSIONS 0600
+
 #define BRANCH_COUNT 5
 #define FIXED_PROCESS_COUNT (1 + 3 + BRANCH_COUNT)
 
