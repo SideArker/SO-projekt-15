@@ -23,7 +23,7 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
     *config = (Config)
     {
         .clients = DEFAULT_CLIENTS,
-        .max_active = DEFAULT_MAX_ACTIVE,
+        .max_active = DEFAULT_MAX_ACTIVE_CLIENTS,
         .seed = DEFAULT_SEED,
         .time_scale_ms = DEFAULT_TIME_SCALE_MS
     };
