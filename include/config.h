@@ -6,7 +6,7 @@
 
 // Domyślne parametry uruchomienia
 #define DEFAULT_CLIENTS 100
-#define DEFAULT_MAX_ACTIVE 20
+#define DEFAULT_MAX_ACTIVE_CLIENTS 20
 #define DEFAULT_SEED 42
 #define DEFAULT_TIME_SCALE_MS 1000
 
@@ -14,6 +14,17 @@
 #define MAX_CLIENTS 100000
 #define MAX_ACTIVE_CLIENTS 256
 #define MAX_TIME_SCALE_MS 60000
+
+// Flota pojazdów
+#define VEHICLE_CLASS_COUNT 6 // Ilość klas pojazdów
+#define MAX_CARS_PER_CLASS_PER_BRANCH 5 // Max pojazdów danym punktcie per klasa
+
+#define CLASS_A_LIMIT 15
+#define CLASS_B_LIMIT 15
+#define CLASS_C_LIMIT 10
+#define CLASS_D_LIMIT 10
+#define CLASS_SUV_LIMIT 8
+#define CLASS_VAN_LIMIT 4
 
 typedef struct {
     int clients;

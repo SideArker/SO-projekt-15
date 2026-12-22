@@ -1,9 +1,9 @@
 # Roadmap
 
 ## 1. Przygotowanie projektu
-- Utworzenie repozytorium GitHub.
-- Przygotowanie struktury katalogów i Makefile.
-- Zdefiniowanie parametrów konfiguracyjnych i struktur danych.
+- [x] Utworzenie repozytorium GitHub.
+- [x] Przygotowanie struktury katalogów i Makefile.
+- [x] Przygotowanie podstawowej konfiguracji
 
 ## 2. Implementacja mechanizmów
 - Pamięć dzielona: przechowywanie wspólnych danych.
@@ -18,9 +18,9 @@
 - Kontrolowanie liczby procesów i ich zakończenia.
 
 ## 4. Inicjalizacja wypożyczalni
-- Utworzenie pięciu punktów W1-W5.
-- Losowe generowanie pojazdów w sześciu klasach.
-- Kontrolowanie limitów liczby samochodów.
+- [x] Utworzenie pięciu punktów W1-W5.
+- [x] Losowe generowanie pojazdów w sześciu klasach.
+- [x] Kontrolowanie limitów liczby samochodów.
 - Implementacja stanów i lokalizacji pojazdów.
 
 ## 5. Podstawowa obsługa klientów
