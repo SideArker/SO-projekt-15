@@ -6,7 +6,7 @@
 - [x] Przygotowanie podstawowej konfiguracji
 
 ## 2. Implementacja mechanizmów
-- Pamięć dzielona: przechowywanie wspólnych danych.
+- [x] Pamięć dzielona: przechowywanie wspólnych danych.
 - Semafory: synchronizacja dostępu do zasobów.
 - Kolejki komunikatów: komunikacja między procesami.
 - Obsługa błędów i usuwanie zasobów.

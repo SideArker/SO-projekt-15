@@ -1,6 +1,7 @@
 #include "config.h"
 #include "fleet.h"
 #include "shared_memory.h"
+#include "semaphores.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -38,19 +39,56 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    printf("\nID pamięci dzielonej: %d\n", shm_id);
-    printf("\n\n------- %s -------\n", "Flota");
+     int sem_id = ipc_create_semaphore();
 
-    fleet_init(&state->fleet, config.seed);
-    fleet_print(&state->fleet);
-
-    int detach_result = ipc_detach_shared_memory(state);
-    int remove_result = ipc_remove_shared_memory(shm_id);
-
-    if (detach_result == -1 || remove_result == -1)
+    if (sem_id == -1)
     {
+        ipc_detach_shared_memory(state);
+        ipc_remove_shared_memory(shm_id);
         return EXIT_FAILURE;
     }
 
-    return EXIT_SUCCESS;
+    printf("\nID pamięci dzielonej: %d\n", shm_id);
+    printf("ID semafora: %d\n", sem_id);
+
+    int status = EXIT_SUCCESS;
+
+    if (ipc_lock_semaphore(sem_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+    else
+    {
+        // inicjalizacja floty w semaforze
+        fleet_init(&state->fleet, config.seed);
+
+        if (ipc_unlock_semaphore(sem_id) == -1)
+        {
+            status = EXIT_FAILURE;
+        }
+    }
+
+    if (status == EXIT_SUCCESS)
+    {
+        printf("\n\n------- %s -------\n", "Flota");
+        fleet_print(&state->fleet);
+    }
+
+    // usuwanie zasobów systemowych
+    if (ipc_remove_semaphore(sem_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (ipc_detach_shared_memory(state) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (ipc_remove_shared_memory(shm_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    return status;
 }
