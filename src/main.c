@@ -2,9 +2,10 @@
 #include "fleet.h"
 #include "shared_memory.h"
 #include "semaphores.h"
-
+#include "message_queue.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <unistd.h>
 
 int main(int argc, char *argv[])
 {
@@ -39,7 +40,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-     int sem_id = ipc_create_semaphore();
+    int sem_id = ipc_create_semaphore();
 
     if (sem_id == -1)
     {
@@ -48,8 +49,19 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    int queue_id = ipc_create_message_queue();
+
+    if (queue_id == -1)
+    {
+        ipc_remove_semaphore(sem_id);
+        ipc_detach_shared_memory(state);
+        ipc_remove_shared_memory(shm_id);
+        return EXIT_FAILURE;
+    }
+
     printf("\nID pamięci dzielonej: %d\n", shm_id);
     printf("ID semafora: %d\n", sem_id);
+    printf("ID kolejki komunikatów: %d\n", queue_id);
 
     int status = EXIT_SUCCESS;
 
@@ -72,9 +84,36 @@ int main(int argc, char *argv[])
     {
         printf("\n\n------- %s -------\n", "Flota");
         fleet_print(&state->fleet);
+
+        Message message = { 0 };
+        message.mtype = 1;
+        message.type = MESSAGE_PING;
+        message.sender_pid = getpid();
+
+        Message received = { 0 };
+
+        if (ipc_send_message(queue_id, &message) == -1 ||
+            ipc_receive_message(queue_id, &received, message.mtype) == -1)
+        {
+            status = EXIT_FAILURE;
+        }
+        else if (received.type != MESSAGE_PING || received.sender_pid != message.sender_pid)
+        {
+            fprintf(stderr, "Nieprawidłowy komunikat.\n");
+            status = EXIT_FAILURE;
+        }
+        else
+        {
+            printf("\nOdebrano komunikat PING od PID: %d\n", (int)received.sender_pid);
+        }
     }
 
     // usuwanie zasobów systemowych
+    if (ipc_remove_message_queue(queue_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
     if (ipc_remove_semaphore(sem_id) == -1)
     {
         status = EXIT_FAILURE;
