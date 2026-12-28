@@ -3,12 +3,28 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// init całej floty, losowo rozmieszcza pojazdy w punktach
+static int seats_for_class(VehicleClass class_id)
+{
+    switch (class_id)
+    {
+        case CLASS_A:
+            return 4;
+        case CLASS_B:
+            return 4 + (rand() % 2);
+        case CLASS_C:
+        case CLASS_D:
+        case CLASS_SUV:
+            return 5;
+        case CLASS_VAN:
+            return 9;
+        default:
+            return 0;
+    }
+}
+
 void fleet_init(Fleet *fleet, unsigned int seed)
 {
-
-    //  limity
-    int remaining[VEHICLE_CLASS_COUNT] =
+    int limits[VEHICLE_CLASS_COUNT] =
     {
         CLASS_A_LIMIT,
         CLASS_B_LIMIT,
@@ -18,36 +34,61 @@ void fleet_init(Fleet *fleet, unsigned int seed)
         CLASS_VAN_LIMIT
     };
 
+    fleet->vehicle_count = 0;
     srand(seed);
 
-    for (int branch = 0; branch < BRANCH_COUNT; branch++)
+    int next_id = 1;
+
+    for (int class_id = 0; class_id < VEHICLE_CLASS_COUNT; class_id++)
     {
-        for (int class_id = 0; class_id < VEHICLE_CLASS_COUNT; class_id++)
+        int remaining = limits[class_id];
+        // Startujemy od losowego punktu, żeby W1 nie zgarniało zawsze najwięcej aut
+        int start_branch = rand() % BRANCH_COUNT;
+
+        for (int offset = 0; offset < BRANCH_COUNT; offset++)
         {
+            int branch = ((start_branch + offset) % BRANCH_COUNT) + 1;
             int max = MAX_CARS_PER_CLASS_PER_BRANCH;
 
-            // limit klasy
-            if (remaining[class_id] < max)
+            if (remaining < max)
             {
-                max = remaining[class_id];
+                max = remaining;
             }
 
             int count = rand() % (max + 1);
 
-            fleet->counts[branch][class_id] = count;
-            remaining[class_id] -= count;
+            for (int i = 0; i < count; i++)
+            {
+                Vehicle *vehicle = &fleet->vehicles[fleet->vehicle_count];
+
+                vehicle->id = next_id++;
+                vehicle->class_id = (VehicleClass)class_id;
+                vehicle->branch = branch;
+                vehicle->seats = seats_for_class((VehicleClass)class_id);
+                vehicle->status = VEHICLE_AVAILABLE;
+
+                fleet->vehicle_count++;
+            }
+
+            remaining -= count;
         }
     }
 }
 
-
-// wypisanie floty 
 void fleet_print(const Fleet *fleet)
 {
     const char *class_names[VEHICLE_CLASS_COUNT] = { "A", "B", "C", "D", "SUV", "VAN" };
+    int counts[BRANCH_COUNT][VEHICLE_CLASS_COUNT] = { 0 };
     int totals[VEHICLE_CLASS_COUNT] = { 0 };
 
-    printf("\nStan początkowy floty:\n");
+    for (int i = 0; i < fleet->vehicle_count; i++)
+    {
+        const Vehicle *vehicle = &fleet->vehicles[i];
+        counts[vehicle->branch - 1][vehicle->class_id]++;
+        totals[vehicle->class_id]++;
+    }
+
+    printf("\nStan początkowy floty (łącznie: %d):\n", fleet->vehicle_count);
     printf("%-8s", "Punkt");
 
     for (int class_id = 0; class_id < VEHICLE_CLASS_COUNT; class_id++)
@@ -63,10 +104,7 @@ void fleet_print(const Fleet *fleet)
 
         for (int class_id = 0; class_id < VEHICLE_CLASS_COUNT; class_id++)
         {
-            int count = fleet->counts[branch][class_id];
-
-            printf("%5d", count);
-            totals[class_id] += count;
+            printf("%5d", counts[branch][class_id]);
         }
 
         printf("\n");

@@ -40,6 +40,7 @@
 #define CLASS_D_LIMIT 10
 #define CLASS_SUV_LIMIT 8
 #define CLASS_VAN_LIMIT 4
+#define MAX_VEHICLES (CLASS_A_LIMIT + CLASS_B_LIMIT + CLASS_C_LIMIT + CLASS_D_LIMIT + CLASS_SUV_LIMIT + CLASS_VAN_LIMIT)
 
 typedef struct {
     int clients;

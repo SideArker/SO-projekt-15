@@ -50,9 +50,12 @@ int main(int argc, char *argv[])
     // Liczba pojazdów w punkcie pracownika
     int total = 0;
 
-    for (int i = 0; i < VEHICLE_CLASS_COUNT; i++)
+    for (int i = 0; i < state->fleet.vehicle_count; i++)
     {
-        total += state->fleet.counts[branch - 1][i];
+        if (state->fleet.vehicles[i].branch == branch)
+        {
+            total++;
+        }
     }
 
     int status = EXIT_SUCCESS;
