@@ -7,13 +7,13 @@
 
 ## 2. Implementacja mechanizmów
 - [x] Pamięć dzielona: przechowywanie wspólnych danych.
-- Semafory: synchronizacja dostępu do zasobów.
-- Kolejki komunikatów: komunikacja między procesami.
+- [x] Semafory: synchronizacja dostępu do zasobów.
+- [x] Kolejki komunikatów: komunikacja między procesami.
 - Obsługa błędów i usuwanie zasobów.
 
 ## 3. Uruchamianie procesów
 - Implementacja procesu głównego.
-- Tworzenie procesów za pomocą fork() i exec().
+- [x] Tworzenie procesów za pomocą fork() i exec().
 - Przygotowanie procesów: Kierownik, Rezerwacja, Kasa, Pracownik obsługi i Klient.
 - Kontrolowanie liczby procesów i ich zakończenia.
 
@@ -56,7 +56,7 @@
 - Bezpieczne wygaszanie symulacji.
 
 ## 10. Logowanie i interfejs
-- Synchronizacja zapisu zdarzeń do plików tekstowych.
+- [x] Synchronizacja zapisu zdarzeń do plików tekstowych.
 - Wyświetlanie aktualnego stanu wypożyczalni.
 - Przygotowanie panelu sterowania kierownika.
 - Podsumowanie przebiegu symulacji.

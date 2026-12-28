@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "processes.h"
+#include "logger.h"
 
 int main(int argc, char *argv[])
 {
@@ -58,10 +59,32 @@ int main(int argc, char *argv[])
         ipc_remove_shared_memory(shm_id);
         return EXIT_FAILURE;
     }
+    
+    int log_sem_id = ipc_create_semaphore();
+
+    if (log_sem_id == -1)
+    {
+        ipc_remove_message_queue(queue_id);
+        ipc_remove_semaphore(sem_id);
+        ipc_detach_shared_memory(state);
+        ipc_remove_shared_memory(shm_id);
+        return EXIT_FAILURE;
+    }
+
+    if (logger_init() == -1)
+    {
+        ipc_remove_semaphore(log_sem_id);
+        ipc_remove_message_queue(queue_id);
+        ipc_remove_semaphore(sem_id);
+        ipc_detach_shared_memory(state);
+        ipc_remove_shared_memory(shm_id);
+        return EXIT_FAILURE;
+    }
 
     printf("\nID pamięci dzielonej: %d\n", shm_id);
     printf("ID semafora: %d\n", sem_id);
     printf("ID kolejki komunikatów: %d\n", queue_id);
+    printf("ID semafora logów: %d\n", log_sem_id);
 
     int status = EXIT_SUCCESS;
 
@@ -85,11 +108,23 @@ int main(int argc, char *argv[])
         printf("\n\n------- %s -------\n", "Flota");
         fleet_print(&state->fleet);
 
-        status = start_processes(shm_id, sem_id, queue_id);
+        char message[128];
+        snprintf(message, sizeof(message), "shm_id=%d sem_id=%d queue_id=%d log_sem_id=%d", shm_id, sem_id, queue_id, log_sem_id);
+        logger_log(log_sem_id, "MAIN", "START", message);
+
+        status = start_processes(shm_id, sem_id, queue_id, log_sem_id);
+
+        snprintf(message, sizeof(message), "status=%d", status);
+        logger_log(log_sem_id, "MAIN", "END", message);
     }
 
     // usuwanie zasobów systemowych
     if (ipc_remove_message_queue(queue_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (ipc_remove_semaphore(log_sem_id) == -1)
     {
         status = EXIT_FAILURE;
     }

@@ -4,6 +4,11 @@
 // Uprawnienia do IPC
 #define IPC_PERMISSIONS 0600
 
+// Logowanie
+#define LOG_DIR_PATH "logs"
+#define LOG_FILE_PATH "logs/simulation.log"
+#define LOG_PERMISSIONS 0600
+
 // Procesy
 #define BRANCH_COUNT 5 // liczba punktów wypożyczalni
 #define FIXED_PROCESS_COUNT (4 + BRANCH_COUNT) // 4 główne (main, manager, reservation, cashier) + workery

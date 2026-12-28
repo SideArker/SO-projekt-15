@@ -7,11 +7,11 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include "utils.h"
-
+#include "logger.h"
 
 int main(int argc, char *argv[])
 {
-    if (argc != 5)
+    if (argc != 6)
     {
         fprintf(stderr, "Nieprawidłowe argumenty pracownika.\n");
         return EXIT_FAILURE;
@@ -20,9 +20,10 @@ int main(int argc, char *argv[])
     int shm_id = parse_argument(argv[1]);
     int sem_id = parse_argument(argv[2]);
     int queue_id = parse_argument(argv[3]);
-    int branch = parse_argument(argv[4]);
+    int log_sem_id = parse_argument(argv[4]);
+    int branch = parse_argument(argv[5]);
 
-    if (shm_id < 0 || sem_id < 0 || queue_id < 0 || branch < 0)
+    if (shm_id < 0 || sem_id < 0 || queue_id < 0 || log_sem_id < 0 || branch < 0)
     {
         return EXIT_FAILURE;
     }
@@ -71,7 +72,13 @@ int main(int argc, char *argv[])
         return status;
     }
 
-    printf("Pracownik W%d (PID: %d) | liczba pojazdów: %d\n", branch, (int)getpid(), total);
+    char msg[64];
+    snprintf(msg, sizeof(msg), "branch=W%d vehicles=%d", branch, total);
+
+    if (logger_log(log_sem_id, "WORKER", "START", msg) == -1)
+    {
+        return EXIT_FAILURE;
+    }
 
     Message message = { 0 };
     message.mtype = getpid();
