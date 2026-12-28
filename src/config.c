@@ -1,11 +1,9 @@
 #include "config.h"
 
-#include <errno.h>
-#include <limits.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/resource.h>
+#include "utils.h"
 
 void config_print_usage(const char *program)
 {
@@ -44,15 +42,10 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
         }
 
         const char *argument = argv[++i];
-        char *end;
+        int value = parse_argument(argument);
 
-        errno = 0;
-        long value = strtol(argument, &end, 10);
-
-        if (errno != 0 || end == argument || *end != '\0' ||
-            value < 0 || value > INT_MAX)
+        if (value == -1)
         {
-            fprintf(stderr, "Nieprawidłowa wartość: %s.\n", argument);
             return CONFIG_ERROR;
         }
 

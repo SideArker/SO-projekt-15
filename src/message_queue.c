@@ -36,9 +36,9 @@ int ipc_send_message(int queue_id, const Message *message)
     return 0;
 }
 
-int ipc_receive_message(int queue_id, Message *message, long mtype)
+int ipc_receive_message(int queue_id, Message *message, long mtype, int flags)
 {
-    while (msgrcv(queue_id, message, MESSAGE_SIZE, mtype, 0) == -1)
+    while (msgrcv(queue_id, message, MESSAGE_SIZE, mtype, flags) == -1)
     {
         if (errno == EINTR)
         {

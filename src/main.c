@@ -5,7 +5,7 @@
 #include "message_queue.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include <unistd.h>
+#include "processes.h"
 
 int main(int argc, char *argv[])
 {
@@ -85,27 +85,7 @@ int main(int argc, char *argv[])
         printf("\n\n------- %s -------\n", "Flota");
         fleet_print(&state->fleet);
 
-        Message message = { 0 };
-        message.mtype = 1;
-        message.type = MESSAGE_PING;
-        message.sender_pid = getpid();
-
-        Message received = { 0 };
-
-        if (ipc_send_message(queue_id, &message) == -1 ||
-            ipc_receive_message(queue_id, &received, message.mtype) == -1)
-        {
-            status = EXIT_FAILURE;
-        }
-        else if (received.type != MESSAGE_PING || received.sender_pid != message.sender_pid)
-        {
-            fprintf(stderr, "Nieprawidłowy komunikat.\n");
-            status = EXIT_FAILURE;
-        }
-        else
-        {
-            printf("\nOdebrano komunikat PING od PID: %d\n", (int)received.sender_pid);
-        }
+        status = start_processes(shm_id, sem_id, queue_id);
     }
 
     // usuwanie zasobów systemowych

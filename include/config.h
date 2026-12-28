@@ -4,14 +4,21 @@
 // Uprawnienia do IPC
 #define IPC_PERMISSIONS 0600
 
-#define BRANCH_COUNT 5
-#define FIXED_PROCESS_COUNT (1 + 3 + BRANCH_COUNT)
+// Procesy
+#define BRANCH_COUNT 5 // liczba punktów wypożyczalni
+#define FIXED_PROCESS_COUNT (4 + BRANCH_COUNT) // 4 główne (main, manager, reservation, cashier) + workery
 
 // Domyślne parametry uruchomienia
 #define DEFAULT_CLIENTS 100
 #define DEFAULT_MAX_ACTIVE_CLIENTS 20
 #define DEFAULT_SEED 42
 #define DEFAULT_TIME_SCALE_MS 1000
+
+// Ścieżki programów
+#define MANAGER_PATH "./bin/manager"
+#define RESERVATION_PATH "./bin/reservation"
+#define CASHIER_PATH "./bin/cashier"
+#define WORKER_PATH "./bin/worker"
 
 // Ograniczenia konfiguracji
 #define MAX_CLIENTS 100000
