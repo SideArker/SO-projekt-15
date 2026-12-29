@@ -1,6 +1,7 @@
 #include "logger.h"
 #include "config.h"
 #include "semaphores.h"
+#include "errors.h"
 
 #include <errno.h>
 #include <fcntl.h>
@@ -13,7 +14,7 @@ int logger_init(void)
 {
     if (mkdir(LOG_DIR_PATH, 0700) == -1 && errno != EEXIST)
     {
-        perror("Nie udało się utworzyć katalogu logów (mkdir)");
+        report_sys_error("Nie udało się utworzyć katalogu logów (mkdir)");
         return -1;
     }
 
@@ -21,13 +22,13 @@ int logger_init(void)
 
     if (fd == -1)
     {
-        perror("Nie udało się utworzyć pliku logów (open)");
+        report_sys_error("Nie udało się utworzyć pliku logów (open)");
         return -1;
     }
 
     if (close(fd) == -1)
     {
-        perror("Nie udało się zamknąć pliku logów (close)");
+        report_sys_error("Nie udało się zamknąć pliku logów (close)");
         return -1;
     }
 
@@ -40,7 +41,7 @@ static int write_all_to_file(const char *data, size_t length)
 
     if (fd == -1)
     {
-        perror("Nie udało się otworzyć pliku logów (open)");
+        report_sys_error("Nie udało się otworzyć pliku logów (open)");
         return -1;
     }
 
@@ -59,7 +60,7 @@ static int write_all_to_file(const char *data, size_t length)
                 continue;
             }
 
-            perror("Nie udało się zapisać do pliku logów (write)");
+            report_sys_error("Nie udało się zapisać do pliku logów (write)");
             status = -1;
             break;
         }
@@ -69,7 +70,7 @@ static int write_all_to_file(const char *data, size_t length)
 
     if (close(fd) == -1)
     {
-        perror("Nie udało się zamknąć pliku logów (close)");
+        report_sys_error("Nie udało się zamknąć pliku logów (close)");
         status = -1;
     }
 

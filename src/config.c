@@ -1,4 +1,5 @@
 #include "config.h"
+#include "errors.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -37,7 +38,9 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
 
         if (i + 1 >= argc)
         {
-            fprintf(stderr, "Brak wartości argumentu %s.\n", option);
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Brak wartości argumentu %s.", option);
+            report_error(msg);
             return CONFIG_ERROR;
         }
 
@@ -67,7 +70,9 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
         }
         else
         {
-            fprintf(stderr, "Nieprawidłowy argument lub wartość: %s %s.\n", option, argument);
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Nieprawidłowy argument lub wartość: %s %s.", option, argument);
+            report_error(msg);
             return CONFIG_ERROR;
         }
     }
@@ -81,7 +86,7 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
 
     if (getrlimit(RLIMIT_NPROC, &limit) == -1)
     {
-        perror("Nie można odczytać limitu procesów");
+        report_sys_error("Nie można odczytać limitu procesów");
         return CONFIG_ERROR;
     }
 
@@ -89,7 +94,7 @@ ConfigResult config_parse(Config *config, int argc, char *argv[])
 
     if (limit.rlim_cur != RLIM_INFINITY && required > limit.rlim_cur)
     {
-        fprintf(stderr, "Liczba procesów przekracza limit systemowy.\n");
+        report_error("Liczba procesów przekracza limit systemowy.");
         return CONFIG_ERROR;
     }
 

@@ -2,6 +2,7 @@
 #include "config.h"
 #include "message_queue.h"
 #include "logger.h"
+#include "errors.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -29,13 +30,13 @@ static pid_t start_process(char *program, int shm_id, int sem_id, int queue_id, 
 
     if (pid == -1)
     {
-        perror("Nie udało się utworzyć procesu");
+        report_sys_error("Nie udało się utworzyć procesu");
     }
     else if (pid == 0)
     {
         execv(program, argv);
 
-        perror(program);
+        report_sys_error(program);
         _exit(EXIT_FAILURE);
     }
 
@@ -67,13 +68,15 @@ static int wait_for_process(pid_t pid)
             continue;
         }
 
-        perror("Błąd waitpid");
+        report_sys_error("Błąd waitpid");
         return -1;
     }
 
     if (!WIFEXITED(status) || WEXITSTATUS(status) != EXIT_SUCCESS)
     {
-        fprintf(stderr, "Proces %d zakończył się błędem.\n", (int)pid);
+        char msg[64];
+        snprintf(msg, sizeof(msg), "Proces %d zakończył się błędem.", (int)pid);
+        report_error(msg);
         return -1;
     }
 

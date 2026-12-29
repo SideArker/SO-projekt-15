@@ -8,12 +8,13 @@
 #include <unistd.h>
 #include "utils.h"
 #include "logger.h"
+#include "errors.h"
 
 int main(int argc, char *argv[])
 {
     if (argc != 6)
     {
-        fprintf(stderr, "Nieprawidłowe argumenty pracownika.\n");
+        report_error("Nieprawidłowe argumenty pracownika.");
         return EXIT_FAILURE;
     }
 
@@ -30,7 +31,7 @@ int main(int argc, char *argv[])
 
     if (branch < 1 || branch > BRANCH_COUNT)
     {
-        fprintf(stderr, "Nieprawidłowy numer punktu.\n");
+        report_error("Nieprawidłowy numer punktu.");
         return EXIT_FAILURE;
     }
 

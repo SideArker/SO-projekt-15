@@ -1,8 +1,9 @@
 #include "shared_memory.h"
+#include "errors.h"
 
-#include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/shm.h>
+#include <stdio.h>
 
 // Segment pamięci dla SharedState
 int ipc_create_shared_memory(void)
@@ -11,7 +12,7 @@ int ipc_create_shared_memory(void)
 
     if (shm_id == -1)
     {
-        perror("Nie udało się utworzyć pamięci dzielonej (shmget)");
+        report_sys_error("Nie udało się utworzyć pamięci dzielonej (shmget)");
     }
 
     return shm_id;
@@ -24,7 +25,7 @@ SharedState *ipc_attach_shared_memory(int shm_id)
 
     if (memory == (void *)-1)
     {
-        perror("Nie udało się podłączyć pamięci dzielonej (shmat)");
+        report_sys_error("Nie udało się podłączyć pamięci dzielonej (shmat)");
         return NULL;
     }
 
@@ -35,7 +36,7 @@ int ipc_detach_shared_memory(SharedState *state)
 {
     if (shmdt(state) == -1)
     {
-        perror("Nie udało się odłączyć pamięci dzielonej (shmdt)");
+        report_sys_error("Nie udało się odłączyć pamięci dzielonej (shmdt)");
         return -1;
     }
 
@@ -47,7 +48,7 @@ int ipc_remove_shared_memory(int shm_id)
 {
     if (shmctl(shm_id, IPC_RMID, NULL) == -1)
     {
-        perror("Nie udało się usunąć pamięci dzielonej (shmctl)");
+        report_sys_error("Nie udało się usunąć pamięci dzielonej (shmctl)");
         return -1;
     }
 

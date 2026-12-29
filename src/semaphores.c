@@ -1,8 +1,8 @@
 #include "semaphores.h"
 #include "config.h"
+#include "errors.h"
 
 #include <errno.h>
-#include <stdio.h>
 #include <sys/ipc.h>
 #include <sys/sem.h>
 
@@ -23,7 +23,7 @@ int ipc_create_semaphore(void)
 
     if (sem_id == -1)
     {
-        perror("Nie udało się utworzyć semafora (semget)");
+        report_sys_error("Nie udało się utworzyć semafora (semget)");
         return -1;
     }
 
@@ -33,7 +33,7 @@ int ipc_create_semaphore(void)
 
     if (semctl(sem_id, 0, SETVAL, value) == -1)
     {
-        perror("Nie udało się ustawić wartości semafora (semctl)");
+        report_sys_error("Nie udało się ustawić wartości semafora (semctl)");
         ipc_remove_semaphore(sem_id);
         return -1;
     }
@@ -57,7 +57,7 @@ static int ipc_semaphore_change(int sem_id, short change)
             continue;
         }
 
-        perror("Nie udało się wykonać operacji na semaforze (semop)");
+        report_sys_error("Nie udało się wykonać operacji na semaforze (semop)");
         return -1;
     }
 
@@ -78,7 +78,7 @@ int ipc_remove_semaphore(int sem_id)
 {
     if (semctl(sem_id, 0, IPC_RMID) == -1)
     {
-        perror("Nie udało się usunąć semafora (semctl)");
+        report_sys_error("Nie udało się usunąć semafora (semctl)");
         return -1;
     }
 

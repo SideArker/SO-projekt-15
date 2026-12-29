@@ -8,6 +8,38 @@
 #include "processes.h"
 #include "logger.h"
 
+static int cleanup_ipc(int shm_id, SharedState *state, int sem_id, int log_sem_id, int queue_id)
+{
+    int status = EXIT_SUCCESS;
+
+    if (queue_id != -1 && ipc_remove_message_queue(queue_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (log_sem_id != -1 && ipc_remove_semaphore(log_sem_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (sem_id != -1 && ipc_remove_semaphore(sem_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (state != NULL && ipc_detach_shared_memory(state) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    if (shm_id != -1 && ipc_remove_shared_memory(shm_id) == -1)
+    {
+        status = EXIT_FAILURE;
+    }
+
+    return status;
+}
+
 int main(int argc, char *argv[])
 {
     Config config;
@@ -26,58 +58,54 @@ int main(int argc, char *argv[])
     printf("\n\n------- %s -------\n", "Konfiugaracja floty");
     config_print(&config);
 
-    int shm_id = ipc_create_shared_memory();
+    int shm_id = -1;
+    SharedState *state = NULL;
+    int sem_id = -1;
+    int queue_id = -1;
+    int log_sem_id = -1;
+
+    shm_id = ipc_create_shared_memory();
 
     if (shm_id == -1)
     {
         return EXIT_FAILURE;
     }
 
-    SharedState *state = ipc_attach_shared_memory(shm_id);
+    state = ipc_attach_shared_memory(shm_id);
 
     if (state == NULL)
     {
-        ipc_remove_shared_memory(shm_id);
+        cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id);
         return EXIT_FAILURE;
     }
 
-    int sem_id = ipc_create_semaphore();
+    sem_id = ipc_create_semaphore();
 
     if (sem_id == -1)
     {
-        ipc_detach_shared_memory(state);
-        ipc_remove_shared_memory(shm_id);
+        cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id);
         return EXIT_FAILURE;
     }
 
-    int queue_id = ipc_create_message_queue();
+    queue_id = ipc_create_message_queue();
 
     if (queue_id == -1)
     {
-        ipc_remove_semaphore(sem_id);
-        ipc_detach_shared_memory(state);
-        ipc_remove_shared_memory(shm_id);
+        cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id);
         return EXIT_FAILURE;
     }
-    
-    int log_sem_id = ipc_create_semaphore();
+
+    log_sem_id = ipc_create_semaphore();
 
     if (log_sem_id == -1)
     {
-        ipc_remove_message_queue(queue_id);
-        ipc_remove_semaphore(sem_id);
-        ipc_detach_shared_memory(state);
-        ipc_remove_shared_memory(shm_id);
+        cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id);
         return EXIT_FAILURE;
     }
 
     if (logger_init() == -1)
     {
-        ipc_remove_semaphore(log_sem_id);
-        ipc_remove_message_queue(queue_id);
-        ipc_remove_semaphore(sem_id);
-        ipc_detach_shared_memory(state);
-        ipc_remove_shared_memory(shm_id);
+        cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id);
         return EXIT_FAILURE;
     }
 
@@ -119,27 +147,7 @@ int main(int argc, char *argv[])
     }
 
     // usuwanie zasobów systemowych
-    if (ipc_remove_message_queue(queue_id) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (ipc_remove_semaphore(log_sem_id) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (ipc_remove_semaphore(sem_id) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (ipc_detach_shared_memory(state) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (ipc_remove_shared_memory(shm_id) == -1)
+    if (cleanup_ipc(shm_id, state, sem_id, log_sem_id, queue_id) == EXIT_FAILURE)
     {
         status = EXIT_FAILURE;
     }

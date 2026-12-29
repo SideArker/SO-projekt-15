@@ -1,5 +1,6 @@
 #include "logger.h"
 #include "utils.h"
+#include "errors.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -8,7 +9,7 @@ int main(int argc, char *argv[])
 {
     if (argc != 5)
     {
-        fprintf(stderr, "Nieprawidłowe argumenty kierownika.\n");
+        report_error("Nieprawidłowe argumenty kierownika.");
         return EXIT_FAILURE;
     }
 
