@@ -10,21 +10,13 @@
 #include <sys/wait.h>
 #include <sys/msg.h>
 
-static pid_t start_process(char *program, int shm_id, int sem_id, int queue_id, int log_sem_id, char *branch_arg)
+static pid_t start_process(char *program, int shm_id, char *branch_arg)
 {
     char shm_arg[16];
-    char sem_arg[16];
-    char queue_arg[16];
-    char log_sem_arg[16];
 
-    // Zamiana ID IPC na stringi (pewnie jest jakis lepszy sposób na)
     snprintf(shm_arg, sizeof(shm_arg), "%d", shm_id);
-    snprintf(sem_arg, sizeof(sem_arg), "%d", sem_id);
-    snprintf(queue_arg, sizeof(queue_arg), "%d", queue_id);
-    snprintf(log_sem_arg, sizeof(log_sem_arg), "%d", log_sem_id);
 
-    // Argumenty dla procesu
-    char *argv[] = { program, shm_arg, sem_arg, queue_arg, log_sem_arg, branch_arg, NULL };
+    char *argv[] = { program, shm_arg, branch_arg, NULL };
 
     pid_t pid = fork();
 
@@ -43,13 +35,18 @@ static pid_t start_process(char *program, int shm_id, int sem_id, int queue_id, 
     return pid;
 }
 
-static pid_t start_worker(int shm_id, int sem_id, int queue_id, int log_sem_id, int branch)
+static pid_t start_role(char *program, int shm_id)
+{
+    return start_process(program, shm_id, NULL);
+}
+
+static pid_t start_worker(int shm_id, int branch)
 {
     char branch_arg[16];
 
     snprintf(branch_arg, sizeof(branch_arg), "%d", branch);
 
-    return start_process(WORKER_PATH, shm_id, sem_id, queue_id, log_sem_id, branch_arg);
+    return start_process(WORKER_PATH, shm_id, branch_arg);
 }
 
 static int wait_for_process(pid_t pid)
@@ -83,39 +80,44 @@ static int wait_for_process(pid_t pid)
     return 0;
 }
 
-int start_processes(int shm_id, int sem_id, int queue_id, int log_sem_id)
+static int wait_for_processes(const pid_t *pids, int count)
+{
+    int status = EXIT_SUCCESS;
+
+    for (int i = 0; i < count; i++)
+    {
+        if (wait_for_process(pids[i]) == -1)
+        {
+            status = EXIT_FAILURE;
+        }
+    }
+
+    return status;
+}
+
+int start_processes(int shm_id, int log_sem_id, int queue_id)
 {
     pid_t workers[BRANCH_COUNT];
-    int status = EXIT_SUCCESS;
 
     fflush(stdout);
 
     // Uruchomienie głównych procesów
-    pid_t manager_pid = start_process(MANAGER_PATH, shm_id, sem_id, queue_id, log_sem_id, NULL);
-    pid_t reservation_pid = start_process(RESERVATION_PATH, shm_id, sem_id, queue_id, log_sem_id, NULL);
-    pid_t cashier_pid = start_process(CASHIER_PATH, shm_id, sem_id, queue_id, log_sem_id, NULL);
+    pid_t manager_pid = start_role(MANAGER_PATH, shm_id);
+    pid_t reservation_pid = start_role(RESERVATION_PATH, shm_id);
+    pid_t cashier_pid = start_role(CASHIER_PATH, shm_id);
+
+    // Testowy start klienta
+    pid_t client_pid = start_role(CLIENT_PATH, shm_id);
 
     // Uruchomienie pracowników
     for (int i = 0; i < BRANCH_COUNT; i++)
     {
-        workers[i] = start_worker(shm_id, sem_id, queue_id, log_sem_id, i + 1);
+        workers[i] = start_worker(shm_id, i + 1);
     }
 
     // Oczekiwanie na zakończenie głównych procesów
-    if (wait_for_process(manager_pid) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (wait_for_process(reservation_pid) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
-
-    if (wait_for_process(cashier_pid) == -1)
-    {
-        status = EXIT_FAILURE;
-    }
+    pid_t base_pids[] = { manager_pid, reservation_pid, cashier_pid, client_pid };
+    int status = wait_for_processes(base_pids, (int)(sizeof(base_pids) / sizeof(base_pids[0])));
 
     // Oczekiwanie na pracowników i odbieranie komunikatów
     for (int i = 0; i < BRANCH_COUNT; i++)
@@ -137,7 +139,7 @@ int start_processes(int shm_id, int sem_id, int queue_id, int log_sem_id)
         {
             char message[64];
             snprintf(message, sizeof(message), "sender_pid=%d", (int)workers[i]);
-            logger_log(log_sem_id, "MAIN", "PING_OK", message); 
+            logger_log(log_sem_id, "MAIN", "PING_OK", message);
         }
     }
 

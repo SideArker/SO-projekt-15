@@ -35,6 +35,9 @@ typedef struct
 
 typedef struct
 {
+    int sem_id;
+    int log_sem_id;
+    int queue_id;
     Fleet fleet;
 } SharedState;
 

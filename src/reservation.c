@@ -1,3 +1,4 @@
+#include "shared_memory.h"
 #include "logger.h"
 #include "utils.h"
 #include "errors.h"
@@ -7,18 +8,31 @@
 
 int main(int argc, char *argv[])
 {
-    if (argc != 5)
+    if (argc != 2)
     {
         report_error("Nieprawidłowe argumenty procesu rezerwacji.");
         return EXIT_FAILURE;
     }
 
     int shm_id = parse_argument(argv[1]);
-    int sem_id = parse_argument(argv[2]);
-    int queue_id = parse_argument(argv[3]);
-    int log_sem_id = parse_argument(argv[4]);
 
-    if (shm_id < 0 || sem_id < 0 || queue_id < 0 || log_sem_id < 0)
+    if (shm_id < 0)
+    {
+        return EXIT_FAILURE;
+    }
+
+    SharedState *state = ipc_attach_shared_memory(shm_id);
+
+    if (state == NULL)
+    {
+        return EXIT_FAILURE;
+    }
+
+    int sem_id = state->sem_id;
+    int queue_id = state->queue_id;
+    int log_sem_id = state->log_sem_id;
+
+    if (ipc_detach_shared_memory(state) == -1)
     {
         return EXIT_FAILURE;
     }

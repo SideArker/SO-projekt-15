@@ -12,19 +12,16 @@
 
 int main(int argc, char *argv[])
 {
-    if (argc != 6)
+    if (argc != 3)
     {
         report_error("Nieprawidłowe argumenty pracownika.");
         return EXIT_FAILURE;
     }
 
     int shm_id = parse_argument(argv[1]);
-    int sem_id = parse_argument(argv[2]);
-    int queue_id = parse_argument(argv[3]);
-    int log_sem_id = parse_argument(argv[4]);
-    int branch = parse_argument(argv[5]);
+    int branch = parse_argument(argv[2]);
 
-    if (shm_id < 0 || sem_id < 0 || queue_id < 0 || log_sem_id < 0 || branch < 0)
+    if (shm_id < 0 || branch < 0)
     {
         return EXIT_FAILURE;
     }
@@ -41,6 +38,10 @@ int main(int argc, char *argv[])
     {
         return EXIT_FAILURE;
     }
+
+    int sem_id = state->sem_id;
+    int queue_id = state->queue_id;
+    int log_sem_id = state->log_sem_id;
 
     if (ipc_lock_semaphore(sem_id) == -1)
     {

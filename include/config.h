@@ -24,6 +24,7 @@
 #define RESERVATION_PATH "./bin/reservation"
 #define CASHIER_PATH "./bin/cashier"
 #define WORKER_PATH "./bin/worker"
+#define CLIENT_PATH "./bin/client"
 
 // Ograniczenia konfiguracji
 #define MAX_CLIENTS 100000

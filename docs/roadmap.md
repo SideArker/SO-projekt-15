@@ -9,19 +9,19 @@
 - [x] Pamięć dzielona: przechowywanie wspólnych danych.
 - [x] Semafory: synchronizacja dostępu do zasobów.
 - [x] Kolejki komunikatów: komunikacja między procesami.
-- Obsługa błędów i usuwanie zasobów.
+- [x] Obsługa błędów i usuwanie zasobów.
 
 ## 3. Uruchamianie procesów
 - Implementacja procesu głównego.
 - [x] Tworzenie procesów za pomocą fork() i exec().
-- Przygotowanie procesów: Kierownik, Rezerwacja, Kasa, Pracownik obsługi i Klient.
+- [x] Przygotowanie procesów: Kierownik, Rezerwacja, Kasa, Pracownik obsługi i Klient.
 - Kontrolowanie liczby procesów i ich zakończenia.
 
 ## 4. Inicjalizacja wypożyczalni
 - [x] Utworzenie pięciu punktów W1-W5.
 - [x] Losowe generowanie pojazdów w sześciu klasach.
 - [x] Kontrolowanie limitów liczby samochodów.
-- Implementacja stanów i lokalizacji pojazdów.
+- [x] Implementacja stanów i lokalizacji pojazdów.
 
 ## 5. Podstawowa obsługa klientów
 - Generowanie klientów w losowych odstępach czasu.

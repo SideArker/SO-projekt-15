@@ -109,6 +109,11 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
+    // Zapisane przed fork()
+    state->sem_id = sem_id;
+    state->log_sem_id = log_sem_id;
+    state->queue_id = queue_id;
+
     printf("\nID pamięci dzielonej: %d\n", shm_id);
     printf("ID semafora: %d\n", sem_id);
     printf("ID kolejki komunikatów: %d\n", queue_id);
@@ -140,7 +145,7 @@ int main(int argc, char *argv[])
         snprintf(message, sizeof(message), "shm_id=%d sem_id=%d queue_id=%d log_sem_id=%d", shm_id, sem_id, queue_id, log_sem_id);
         logger_log(log_sem_id, "MAIN", "START", message);
 
-        status = start_processes(shm_id, sem_id, queue_id, log_sem_id);
+        status = start_processes(shm_id, log_sem_id, queue_id);
 
         snprintf(message, sizeof(message), "status=%d", status);
         logger_log(log_sem_id, "MAIN", "END", message);
