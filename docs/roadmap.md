@@ -12,10 +12,10 @@
 - [x] Obsługa błędów i usuwanie zasobów.
 
 ## 3. Uruchamianie procesów
-- Implementacja procesu głównego.
+- [x] Implementacja procesu głównego.
 - [x] Tworzenie procesów za pomocą fork() i exec().
 - [x] Przygotowanie procesów: Kierownik, Rezerwacja, Kasa, Pracownik obsługi i Klient.
-- Kontrolowanie liczby procesów i ich zakończenia.
+- [x] Kontrolowanie liczby procesów i ich zakończenia.
 
 ## 4. Inicjalizacja wypożyczalni
 - [x] Utworzenie pięciu punktów W1-W5.
@@ -24,8 +24,8 @@
 - [x] Implementacja stanów i lokalizacji pojazdów.
 
 ## 5. Podstawowa obsługa klientów
-- Generowanie klientów w losowych odstępach czasu.
-- Losowanie parametrów klientów i wielkości grup.
+- [x] Generowanie klientów w losowych odstępach czasu.
+- [x] Losowanie parametrów klientów i wielkości grup.
 - Weryfikacja wymagań stawianych kierowcom.
 - Wyszukiwanie i przydzielanie dostępnych pojazdów.
 - Zabezpieczenie przed podwójnym przydzieleniem samochodu.

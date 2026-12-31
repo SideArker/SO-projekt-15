@@ -5,6 +5,7 @@
 #include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 
 int parse_argument(const char *argument)
 {
@@ -22,4 +23,26 @@ int parse_argument(const char *argument)
     }
 
     return (int)value;
+}
+
+int random_range(int min, int max)
+{
+    return min + (rand() % (max - min + 1));
+}
+
+int random_chance(int percent)
+{
+    return random_range(1, 100) <= percent;
+}
+
+void sleep_ms(int ms)
+{
+    struct timespec req;
+    req.tv_sec = ms / 1000;
+    req.tv_nsec = (long)(ms % 1000) * 1000000L;
+
+    while (nanosleep(&req, &req) == -1 && errno == EINTR)
+    {
+        continue;
+    }
 }
