@@ -35,6 +35,7 @@ void fleet_init(Fleet *fleet, unsigned int seed)
     };
 
     fleet->vehicle_count = 0;
+    fleet->next_rental_id = 1;
     srand(seed);
 
     int next_id = 1;
@@ -66,6 +67,8 @@ void fleet_init(Fleet *fleet, unsigned int seed)
                 vehicle->branch = branch;
                 vehicle->seats = seats_for_class((VehicleClass)class_id);
                 vehicle->status = VEHICLE_AVAILABLE;
+                vehicle->owner_client_id = 0;
+                vehicle->rental_id = 0;
 
                 fleet->vehicle_count++;
             }
@@ -118,4 +121,104 @@ void fleet_print(const Fleet *fleet)
     }
 
     printf("\n");
+}
+
+static Vehicle *find_vehicle_by_id(Fleet *fleet, int vehicle_id)
+{
+    for (int i = 0; i < fleet->vehicle_count; i++)
+    {
+        if (fleet->vehicles[i].id == vehicle_id)
+        {
+            return &fleet->vehicles[i];
+        }
+    }
+
+    return NULL;
+}
+
+static Vehicle *find_available_in_class(Fleet *fleet, int branch, VehicleClass class_id, int min_seats)
+{
+    for (int i = 0; i < fleet->vehicle_count; i++)
+    {
+        Vehicle *vehicle = &fleet->vehicles[i];
+
+        if (vehicle->branch == branch &&
+            vehicle->status == VEHICLE_AVAILABLE &&
+            vehicle->class_id == class_id &&
+            vehicle->seats >= min_seats)
+        {
+            return vehicle;
+        }
+    }
+
+    return NULL;
+}
+
+int fleet_hold_available(Fleet *fleet, int branch, VehicleClass requested_class, int min_seats, int allow_upgrade, int client_id)
+{
+    if (client_id <= 0 || branch < 1 || branch > BRANCH_COUNT || min_seats < 1)
+    {
+        return -1;
+    }
+
+    Vehicle *vehicle = find_available_in_class(fleet, branch, requested_class, min_seats);
+
+    // Najpierw klasa którą chce klient, potem najmniejsza wyższa klasa bez dopłaty
+    if (vehicle == NULL && allow_upgrade)
+    {
+        for (int class_id = requested_class + 1; class_id < VEHICLE_CLASS_COUNT; class_id++)
+        {
+            vehicle = find_available_in_class(fleet, branch, (VehicleClass)class_id, min_seats);
+
+            if (vehicle != NULL)
+            {
+                break;
+            }
+        }
+    }
+
+    if (vehicle == NULL)
+    {
+        return -1;
+    }
+
+    vehicle->status = VEHICLE_PENDING_PICKUP;
+    vehicle->owner_client_id = client_id;
+    vehicle->rental_id = fleet->next_rental_id++;
+
+    return vehicle->id;
+}
+
+int fleet_confirm_pickup(Fleet *fleet, int vehicle_id, int client_id)
+{
+    Vehicle *vehicle = find_vehicle_by_id(fleet, vehicle_id);
+
+    if (vehicle == NULL ||
+        client_id <= 0 ||
+        vehicle->owner_client_id != client_id ||
+        vehicle->status != VEHICLE_PENDING_PICKUP)
+    {
+        return -1;
+    }
+
+    vehicle->status = VEHICLE_RENTED;
+    return 0;
+}
+
+int fleet_release_vehicle(Fleet *fleet, int vehicle_id, int client_id)
+{
+    Vehicle *vehicle = find_vehicle_by_id(fleet, vehicle_id);
+
+    if (vehicle == NULL ||
+        client_id <= 0 ||
+        vehicle->owner_client_id != client_id ||
+        (vehicle->status != VEHICLE_PENDING_PICKUP && vehicle->status != VEHICLE_RESERVED))
+    {
+        return -1;
+    }
+
+    vehicle->status = VEHICLE_AVAILABLE;
+    vehicle->owner_client_id = 0;
+    vehicle->rental_id = 0;
+    return 0;
 }

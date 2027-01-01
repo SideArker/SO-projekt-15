@@ -15,7 +15,12 @@ typedef enum
 
 typedef enum
 {
-    VEHICLE_AVAILABLE
+    VEHICLE_AVAILABLE,
+    VEHICLE_RESERVED,
+    VEHICLE_PENDING_PICKUP,
+    VEHICLE_RENTED,
+    VEHICLE_CLEANING,
+    VEHICLE_DAMAGED
 } VehicleStatus;
 
 typedef struct
@@ -25,12 +30,15 @@ typedef struct
     int branch; // numer punktu
     int seats;
     VehicleStatus status;
+    int owner_client_id; // 0 = brak właściciela
+    int rental_id; // 0 = brak aktywnego wynajmu
 } Vehicle;
 
 typedef struct
 {
     Vehicle vehicles[MAX_VEHICLES];
     int vehicle_count;
+    int next_rental_id; // startuje od 1
 } Fleet;
 
 typedef struct

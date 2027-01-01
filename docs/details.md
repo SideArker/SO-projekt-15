@@ -11,7 +11,8 @@
 
 - Początkowo 0–5 aut danej klasy na punkt. Limity globalne A/B/C/D/SUV/VAN: 15/15/10/10/8/4.
 - Limit lokalny dotyczy tylko inicjalizacji, zwroty mogą zmieniać rozmieszczenie floty.
-- Stany auta: `AVAILABLE`, `RESERVED`, `RENTED`, `CLEANING`, `DAMAGED`.
+- Stany auta: `AVAILABLE`, `RESERVED`, `PENDING_PICKUP`, `RENTED`, `CLEANING`, `DAMAGED`.
+- Stan `PENDING_PICKUP` blokuje auto na czas weryfikacji kierowcy i płatności (bez trzymania semafora). Przy nieudanym odbiorze auto wraca do `AVAILABLE`.
 - Rezerwacje dotyczą klasy i przedziału czasu, nie mogą się nakładać dla tego samego auta.
 - Podwyższenie klasy bez dopłaty, z uwzględnieniem liczby miejsc i uprawnień kierowcy. Klasa D jest traktowana jako premium.
 - Uszkodzone auto nie wraca do obiegu danego dnia. Szansa uszkodzenia: 3%.
